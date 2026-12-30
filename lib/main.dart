@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'theme.dart';
 import 'store.dart';
+import 'widgets.dart';
 import 'screens/home_screen.dart';
 import 'screens/workout_screen.dart';
 import 'screens/nutrition_screen.dart';
 import 'screens/progress_screen.dart';
+import 'screens/profile_screen.dart';
 
 final store = Store();
 
@@ -47,6 +49,7 @@ class _ShellState extends State<Shell> {
       const WorkoutScreen(),
       const NutritionScreen(),
       const ProgressScreen(),
+      const ProfileScreen(),
     ];
     return Scaffold(
       body: SafeArea(
@@ -70,6 +73,7 @@ class _ShellState extends State<Shell> {
                 _nav(1, Icons.fitness_center_rounded, 'Workouts'),
                 _nav(2, Icons.restaurant_rounded, 'Nutrition'),
                 _nav(3, Icons.bar_chart_rounded, 'Progress'),
+                _nav(4, Icons.person_rounded, 'Profile'),
               ],
             ),
           ),
@@ -83,7 +87,7 @@ class _ShellState extends State<Shell> {
     return Tap(
       onTap: () => go(i),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: on ? AppColors.green.withOpacity(0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
@@ -95,7 +99,7 @@ class _ShellState extends State<Shell> {
             const SizedBox(height: 2),
             Text(label,
                 style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     color: on ? AppColors.green : AppColors.muted)),
           ],
         ),
