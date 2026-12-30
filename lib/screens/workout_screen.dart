@@ -3,6 +3,7 @@ import '../main.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '../plan_data.dart';
+import '../exercise_anim.dart';
 
 class WorkoutScreen extends StatefulWidget {
   const WorkoutScreen({super.key});
@@ -104,8 +105,23 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: 300,
+                      height: 220,
+                      child: ExerciseAnim(name: ex.name, height: 220),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(ex.name,
                     style: const TextStyle(
