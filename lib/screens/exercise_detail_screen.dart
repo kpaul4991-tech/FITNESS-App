@@ -4,6 +4,7 @@ import '../main.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '../plan_data.dart';
+import '../exercise_anim.dart';
 
 class ExerciseDetailScreen extends StatefulWidget {
   final Exercise exercise;
@@ -99,24 +100,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             children: [
               Stack(
                 children: [
-                  Container(
-                    height: 220,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppColors.green.withOpacity(0.45),
-                          const Color(0xFF1B2A12),
-                          AppColors.bg,
-                        ],
-                      ),
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.fitness_center_rounded,
-                          size: 84, color: Colors.white70),
-                    ),
-                  ),
+                  ExerciseAnim(name: ex.name, height: 220),
                   SafeArea(
                     child: Padding(
                       padding: const EdgeInsets.all(8),
