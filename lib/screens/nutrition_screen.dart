@@ -3,24 +3,32 @@ import '../main.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'food_detail_screen.dart';
 
 class FoodItem {
   final String name;
-  final int kcal, p, c, f;
-  const FoodItem(this.name, this.kcal, this.p, this.c, this.f);
+  final int kcal, p, c, f, fibre, health, vitC, iron, calcium;
+  const FoodItem(this.name, this.kcal, this.p, this.c, this.f,
+      {this.fibre = 2,
+      this.health = 80,
+      this.vitC = 20,
+      this.iron = 15,
+      this.calcium = 10});
 }
 
 const foodList = <FoodItem>[
-  FoodItem('Overnight oats and berries', 340, 14, 52, 9),
-  FoodItem('Greek yogurt and honey', 180, 17, 19, 4),
-  FoodItem('Grilled chicken power bowl', 585, 48, 54, 18),
-  FoodItem('Boiled eggs (2)', 156, 12, 1, 10),
-  FoodItem('Rice and dal', 420, 14, 78, 6),
-  FoodItem('Roti (2) and sabzi', 320, 9, 52, 8),
-  FoodItem('Paneer bhurji', 290, 18, 6, 21),
-  FoodItem('Banana', 105, 1, 27, 0),
-  FoodItem('Almonds, raw', 164, 6, 6, 14),
-  FoodItem('Protein smoothie', 250, 25, 20, 6),
+  FoodItem('Overnight oats and berries', 340, 14, 52, 9, fibre: 8, health: 88, vitC: 30, iron: 18, calcium: 20),
+  FoodItem('Greek yogurt and honey', 180, 17, 19, 4, fibre: 0, health: 82, vitC: 2, iron: 2, calcium: 22),
+  FoodItem('Grilled chicken power bowl', 585, 48, 54, 18, fibre: 11, health: 88, vitC: 62, iron: 34, calcium: 22),
+  FoodItem('Boiled eggs (2)', 156, 12, 1, 10, fibre: 0, health: 78, vitC: 0, iron: 12, calcium: 6),
+  FoodItem('Rice and dal', 420, 14, 78, 6, fibre: 9, health: 80, vitC: 8, iron: 28, calcium: 10),
+  FoodItem('Roti (2) and sabzi', 320, 9, 52, 8, fibre: 7, health: 79, vitC: 25, iron: 20, calcium: 8),
+  FoodItem('Paneer bhurji', 290, 18, 6, 21, fibre: 1, health: 76, vitC: 12, iron: 8, calcium: 40),
+  FoodItem('Banana', 105, 1, 27, 0, fibre: 3, health: 85, vitC: 17, iron: 2, calcium: 1),
+  FoodItem('Almonds, raw', 164, 6, 6, 14, fibre: 4, health: 86, vitC: 0, iron: 6, calcium: 8),
+  FoodItem('Protein smoothie', 250, 25, 20, 6, fibre: 3, health: 84, vitC: 15, iron: 10, calcium: 25),
+  FoodItem('Miso salmon and greens', 520, 38, 22, 28, fibre: 5, health: 90, vitC: 40, iron: 14, calcium: 12),
+  FoodItem('Cottage cheese', 120, 14, 4, 5, fibre: 0, health: 80, vitC: 0, iron: 1, calcium: 14),
 ];
 
 class NutritionScreen extends StatefulWidget {
@@ -31,6 +39,7 @@ class NutritionScreen extends StatefulWidget {
 
 class _NutritionScreenState extends State<NutritionScreen> {
   static const slots = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+  int dayTab = 1; // 0 yesterday, 1 today, 2 tomorrow
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +49,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
         final p = store.protein.toDouble();
         final c = store.carbs.toDouble();
         final f = store.fat.toDouble();
+        final left = (store.calorieGoal - store.eaten).clamp(0, 99999);
         return ListView(
           padding: const EdgeInsets.all(18),
           children: [
@@ -52,8 +62,34 @@ class _NutritionScreenState extends State<NutritionScreen> {
                 GreenButton(
                     label: 'Add',
                     icon: Icons.add,
-                    onTap: () => _addSheet(context)),
+                    onTap: () => _addSheet(context, 'Breakfast')),
               ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: List.generate(3, (i) {
+                const t = ['Yesterday', 'Today', 'Tomorrow'];
+                final on = dayTab == i;
+                return Expanded(
+                  child: Tap(
+                    onTap: () => setState(() => dayTab = i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: on ? AppColors.green : AppColors.card,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(t[i],
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: on ? Colors.black : AppColors.text)),
+                    ),
+                  ),
+                );
+              }),
             ),
             const SizedBox(height: 14),
             FadeIn(
@@ -69,12 +105,12 @@ class _NutritionScreenState extends State<NutritionScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('${store.eaten}',
+                          Text('$left',
                               style: const TextStyle(
-                                  fontSize: 26, fontWeight: FontWeight.w800)),
-                          Text('/ ${store.calorieGoal}',
-                              style: const TextStyle(
-                                  fontSize: 11, color: AppColors.muted)),
+                                  fontSize: 28, fontWeight: FontWeight.w800)),
+                          const Text('KCAL LEFT',
+                              style: TextStyle(
+                                  fontSize: 10, color: AppColors.muted)),
                         ],
                       ),
                     ),
@@ -94,7 +130,18 @@ class _NutritionScreenState extends State<NutritionScreen> {
             ),
             const SizedBox(height: 14),
             FadeIn(
-              delayMs: 100,
+              delayMs: 80,
+              child: Row(
+                children: [
+                  _tool(Icons.qr_code_scanner_rounded, 'Scan food', () => _soon(context, 'Scan food')),
+                  _tool(Icons.search_rounded, 'Search', () => _addSheet(context, 'Snack')),
+                  _tool(Icons.mic_rounded, 'Voice log', () => _soon(context, 'Voice log')),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            FadeIn(
+              delayMs: 140,
               child: Row(
                 children: [
                   Expanded(
@@ -104,7 +151,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
                       child: Row(
                         children: [
                           DonutChart(
-                            size: 80,
+                            size: 76,
                             values: [p, c, f],
                             colors: const [
                               AppColors.protein,
@@ -112,7 +159,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
                               AppColors.fat
                             ],
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 10),
                           const Expanded(
                             child: Text('Macro split',
                                 style: TextStyle(fontWeight: FontWeight.w700)),
@@ -127,12 +174,37 @@ class _NutritionScreenState extends State<NutritionScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            for (final s in slots) _slotSection(s),
+            for (final s in slots) _slotSection(context, s),
           ],
         );
       },
     );
   }
+
+  void _soon(BuildContext context, String t) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      backgroundColor: AppColors.card2,
+      content: Text('$t: pick food from Search for now'),
+    ));
+  }
+
+  Widget _tool(IconData i, String t, VoidCallback f) => Expanded(
+        child: Tap(
+          onTap: f,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            decoration: cardDeco(),
+            child: Column(
+              children: [
+                Icon(i, color: AppColors.green),
+                const SizedBox(height: 6),
+                Text(t, style: const TextStyle(fontSize: 12)),
+              ],
+            ),
+          ),
+        ),
+      );
 
   Widget _bar(String n, int v, int goal, Color col) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
@@ -213,7 +285,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
     );
   }
 
-  Widget _slotSection(String slot) {
+  Widget _slotSection(BuildContext context, String slot) {
     final items = <int>[];
     for (int i = 0; i < store.meals.length; i++) {
       if (store.meals[i].slot == slot) items.add(i);
@@ -236,11 +308,20 @@ class _NutritionScreenState extends State<NutritionScreen> {
           ),
           const SizedBox(height: 8),
           if (items.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: cardDeco(),
-              child: const Text('Nothing logged yet',
-                  style: TextStyle(color: AppColors.muted)),
+            Tap(
+              onTap: () => _addSheet(context, slot),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: cardDeco(),
+                child: const Row(
+                  children: [
+                    Icon(Icons.add, color: AppColors.muted),
+                    SizedBox(width: 10),
+                    Text('Nothing logged yet',
+                        style: TextStyle(color: AppColors.muted)),
+                  ],
+                ),
+              ),
             ),
           for (final i in items)
             FadeIn(
@@ -282,8 +363,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
     );
   }
 
-  void _addSheet(BuildContext context) {
-    String slot = 'Breakfast';
+  void _addSheet(BuildContext context, String startSlot) {
+    String slot = startSlot;
+    String q = '';
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.card,
@@ -291,55 +373,82 @@ class _NutritionScreenState extends State<NutritionScreen> {
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => SizedBox(
-          height: MediaQuery.of(ctx).size.height * 0.72,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Add food',
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  children: slots
-                      .map((s) => ChoiceChip(
-                            label: Text(s),
-                            selected: slot == s,
-                            selectedColor: AppColors.green,
-                            labelStyle: TextStyle(
-                                color: slot == s ? Colors.black : AppColors.text),
-                            onSelected: (_) => setS(() => slot = s),
-                          ))
-                      .toList(),
+        builder: (ctx, setS) {
+          final shown = foodList
+              .where((f) => f.name.toLowerCase().contains(q.toLowerCase()))
+              .toList();
+          return Padding(
+            padding:
+                EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: SizedBox(
+              height: MediaQuery.of(ctx).size.height * 0.75,
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Add food',
+                        style: TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 10),
+                    TextField(
+                      onChanged: (v) => setS(() => q = v),
+                      decoration: InputDecoration(
+                        hintText: 'Search foods',
+                        prefixIcon: const Icon(Icons.search),
+                        filled: true,
+                        fillColor: AppColors.card2,
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide.none),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      children: slots
+                          .map((s) => ChoiceChip(
+                                label: Text(s),
+                                selected: slot == s,
+                                selectedColor: AppColors.green,
+                                labelStyle: TextStyle(
+                                    color: slot == s
+                                        ? Colors.black
+                                        : AppColors.text),
+                                onSelected: (_) => setS(() => slot = s),
+                              ))
+                          .toList(),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: ListView(
+                        children: shown
+                            .map((f) => ListTile(
+                                  title: Text(f.name),
+                                  subtitle: Text(
+                                      '${f.kcal} kcal  P ${f.p}  C ${f.c}  F ${f.f}',
+                                      style: const TextStyle(
+                                          color: AppColors.muted)),
+                                  trailing: const Icon(Icons.chevron_right,
+                                      color: AppColors.green),
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) => FoodDetailScreen(
+                                                food: f, slot: slot)));
+                                  },
+                                ))
+                            .toList(),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: ListView(
-                    children: foodList
-                        .map((f) => ListTile(
-                              title: Text(f.name),
-                              subtitle: Text(
-                                  '${f.kcal} kcal  P ${f.p}  C ${f.c}  F ${f.f}',
-                                  style: const TextStyle(
-                                      color: AppColors.muted)),
-                              trailing: const Icon(Icons.add_circle,
-                                  color: AppColors.green),
-                              onTap: () {
-                                store.addMeal(MealItem(
-                                    f.name, slot, f.kcal, f.p, f.c, f.f));
-                                Navigator.pop(ctx);
-                              },
-                            ))
-                        .toList(),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
